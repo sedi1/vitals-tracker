@@ -1,0 +1,102 @@
+[
+  {
+    "id": 1,
+    "name": "Elena Vance",
+    "birthYear": 1978,
+    "condition": "Hypertension (synthetic)",
+    "readings": [
+      {
+        "systolic": 144,
+        "diastolic": 90,
+        "heartRate": 76
+      },
+      {
+        "systolic": 138,
+        "diastolic": 86,
+        "heartRate": 72
+      },
+      {
+        "systolic": 141,
+        "diastolic": 88,
+        "heartRate": 74
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Marcus Sterling",
+    "birthYear": 1985,
+    "condition": "Baseline check (synthetic)",
+    "readings": [
+      {
+        "systolic": 118,
+        "diastolic": 76,
+        "heartRate": 64
+      },
+      {
+        "systolic": 121,
+        "diastolic": 78,
+        "heartRate": 68
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Priya Nair",
+    "birthYear": 1966,
+    "condition": "Borderline elevated (synthetic)",
+    "readings": [
+      {
+        "systolic": 132,
+        "diastolic": 82,
+        "heartRate": 79
+      },
+      {
+        "systolic": 146,
+        "diastolic": 92,
+        "heartRate": 84
+      },
+      {
+        "systolic": 129,
+        "diastolic": 80,
+        "heartRate": 75
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Devon Brooks",
+    "birthYear": 1992,
+    "condition": "Athletic baseline (synthetic)",
+    "readings": [
+      {
+        "systolic": 114,
+        "diastolic": 71,
+        "heartRate": 56
+      },
+      {
+        "systolic": 116,
+        "diastolic": 73,
+        "heartRate": 58
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Clara Lindqvist",
+    "birthYear": 1959,
+    "condition": "Post-rest monitoring (synthetic)",
+    "readings": [
+      {
+        "systolic": 126,
+        "diastolic": 79,
+        "heartRate": 70
+      },
+      {
+        "systolic": 135,
+        "diastolic": 84,
+        "heartRate": 73
+      }
+    ]
+  }
+]
