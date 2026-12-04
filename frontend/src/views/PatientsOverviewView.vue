@@ -2,10 +2,22 @@
 import { onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'https://vitals-tracker-api-uk4e.onrender.com';
+const TOKEN_STORAGE_KEY = 'vitals_auth_token';
+
 const patients = ref([]);
 const latestByPatient = ref({});
 const loading = ref(true);
 const errorMessage = ref('');
+
+function getAuthHeaders(extraHeaders = {}) {
+  const token = localStorage.getItem(TOKEN_STORAGE_KEY) || '';
+  return {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...extraHeaders
+  };
+}
 
 function flagReading(r) {
   if (!r) return { label: 'No readings', level: 'neutral' };
@@ -24,7 +36,11 @@ async function loadPatients() {
   loading.value = true;
   errorMessage.value = '';
   try {
-    const res = await fetch('/api/patients', { credentials: 'include' });
+    const headers = getAuthHeaders();
+    const res = await fetch(`${API_BASE_URL}/api/patients`, {
+      headers,
+      credentials: 'include'
+    });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
       throw new Error(data.error || `Request failed (${res.status})`);
@@ -35,7 +51,10 @@ async function loadPatients() {
     const pairs = await Promise.all(
       patients.value.map(async (p) => {
         try {
-          const rRes = await fetch(`/api/patients/${p.id}/readings`, { credentials: 'include' });
+          const rRes = await fetch(`${API_BASE_URL}/api/patients/${p.id}/readings`, {
+            headers,
+            credentials: 'include'
+          });
           if (!rRes.ok) return [p.id, null];
           const rList = await rRes.json();
           return [p.id, Array.isArray(rList) && rList.length > 0 ? rList[0] : null];

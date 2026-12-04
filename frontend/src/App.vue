@@ -2,6 +2,10 @@
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink, RouterView, useRouter } from 'vue-router';
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'https://vitals-tracker-api-uk4e.onrender.com';
+const TOKEN_STORAGE_KEY = 'vitals_auth_token';
+
 const DEMO_USERNAME = 'clinician';
 const DEMO_PASSWORD = 'vitals123';
 
@@ -31,6 +35,18 @@ const lookupStatusLabel = computed(() => {
   return 'openFDA: Live';
 });
 
+function getStoredToken() {
+  return localStorage.getItem(TOKEN_STORAGE_KEY) || '';
+}
+
+function setStoredToken(token) {
+  if (token) {
+    localStorage.setItem(TOKEN_STORAGE_KEY, token);
+  } else {
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
+  }
+}
+
 function fillDemoCredentials() {
   username.value = DEMO_USERNAME;
   password.value = DEMO_PASSWORD;
@@ -40,11 +56,17 @@ function fillDemoCredentials() {
 async function checkAuth() {
   authLoading.value = true;
   try {
-    const res = await fetch('/api/auth/me', { credentials: 'include' });
+    const token = getStoredToken();
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await fetch(`${API_BASE_URL}/api/auth/me`, {
+      headers,
+      credentials: 'include'
+    });
     if (res.ok) {
       const data = await res.json();
       user.value = data.user || null;
     } else {
+      setStoredToken('');
       user.value = null;
     }
   } catch {
@@ -59,7 +81,7 @@ async function handleLogin(e) {
   authError.value = '';
   submittingLogin.value = true;
   try {
-    const res = await fetch('/api/auth/login', {
+    const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
@@ -72,6 +94,9 @@ async function handleLogin(e) {
     if (!res.ok) {
       authError.value = data.error || 'Sign-in failed. Please check your credentials.';
       return;
+    }
+    if (data.token) {
+      setStoredToken(data.token);
     }
     user.value = data.user;
     password.value = '';
@@ -86,11 +111,15 @@ async function handleLogin(e) {
 
 async function handleLogout() {
   try {
-    await fetch('/api/auth/logout', {
+    const token = getStoredToken();
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    await fetch(`${API_BASE_URL}/api/auth/logout`, {
       method: 'POST',
+      headers,
       credentials: 'include'
     });
   } finally {
+    setStoredToken('');
     user.value = null;
     showPassword.value = false;
     clearDrugLookup();

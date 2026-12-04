@@ -3,6 +3,10 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import dayjs from 'dayjs';
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'https://vitals-tracker-api-uk4e.onrender.com';
+const TOKEN_STORAGE_KEY = 'vitals_auth_token';
+
 const route = useRoute();
 const patient = ref(null);
 const readings = ref([]);
@@ -23,6 +27,14 @@ const savingReading = ref(false);
 const formError = ref('');
 
 const patientId = computed(() => Number(route.params.id));
+
+function getAuthHeaders(extraHeaders = {}) {
+  const token = localStorage.getItem(TOKEN_STORAGE_KEY) || '';
+  return {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...extraHeaders
+  };
+}
 
 function parseReadingDate(value) {
   if (!value) return null;
@@ -194,9 +206,13 @@ async function loadPatientDetail() {
   readings.value = [];
 
   try {
+    const headers = getAuthHeaders();
     const [pRes, rRes] = await Promise.all([
-      fetch('/api/patients', { credentials: 'include' }),
-      fetch(`/api/patients/${patientId.value}/readings`, { credentials: 'include' })
+      fetch(`${API_BASE_URL}/api/patients`, { headers, credentials: 'include' }),
+      fetch(`${API_BASE_URL}/api/patients/${patientId.value}/readings`, {
+        headers,
+        credentials: 'include'
+      })
     ]);
 
     if (!pRes.ok) {
@@ -239,9 +255,9 @@ async function handleAddReading(e) {
       note: note.value
     };
 
-    const res = await fetch(`/api/patients/${patientId.value}/readings`, {
+    const res = await fetch(`${API_BASE_URL}/api/patients/${patientId.value}/readings`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
       credentials: 'include',
       body: JSON.stringify(payload)
     });
