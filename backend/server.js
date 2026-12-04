@@ -206,15 +206,21 @@ app.post('/api/patients/:id/readings', requireAuth, async (req, res) => {
   if (!Number.isFinite(sysNum) || !Number.isFinite(diaNum) || !Number.isFinite(hrNum)) {
     return res.status(400).json({ error: 'Systolic, diastolic, and heart rate are required.' });
   }
-  if (glucNum !== null && !Number.isFinite(glucNum)) {
-    return res.status(400).json({ error: 'Glucose must be a valid number.' });
+  if (sysNum < 50 || sysNum > 280 || diaNum < 30 || diaNum > 180 || hrNum < 20 || hrNum > 260) {
+    return res.status(400).json({ error: 'Vitals values are outside valid range.' });
   }
+  if (glucNum !== null && (!Number.isFinite(glucNum) || glucNum < 20 || glucNum > 700)) {
+    return res.status(400).json({ error: 'Glucose must be between 20 and 700 mg/dL.' });
+  }
+
+  const cleanNote = note ? String(note).slice(0, 500) : '';
+  const recordedAt = new Date().toISOString();
 
   try {
     const { rows } = await pool.query(
       `
       INSERT INTO readings (patient, systolic, diastolic, heart_rate, glucose_mg_dl, note, recorded_at)
-      VALUES ($1, $2, $3, $4, $5, $6, NOW())
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
       RETURNING
         id,
         patient AS patient_id,
@@ -225,12 +231,15 @@ app.post('/api/patients/:id/readings', requireAuth, async (req, res) => {
         note,
         recorded_at
       `,
-      [patientId, sysNum, diaNum, hrNum, glucNum, note ? String(note).slice(0, 500) : null]
+      [patientId, sysNum, diaNum, hrNum, glucNum, cleanNote, recordedAt]
     );
     return res.status(201).json(rows[0]);
   } catch (err) {
     console.error('POST /api/patients/:id/readings error:', err);
-    return res.status(500).json({ error: 'Failed to save reading.' });
+    return res.status(500).json({
+      error: err?.message ? `Failed to save reading: ${err.message}` : 'Failed to save reading.',
+      code: err?.code || null
+    });
   }
 });
 
