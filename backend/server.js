@@ -138,7 +138,7 @@ app.get('/api/patients', requireAuth, async (_req, res) => {
         p.condition,
         COUNT(r.id)::int AS reading_count
       FROM patients p
-      LEFT JOIN readings r ON r.patient_id = p.id
+      LEFT JOIN readings r ON r.patient = p.id
       GROUP BY p.id
       ORDER BY p.id ASC
     `);
@@ -164,7 +164,7 @@ app.get('/api/patients/:id/readings', requireAuth, async (req, res) => {
       `
       SELECT
         id,
-        patient_id,
+        patient AS patient_id,
         systolic,
         diastolic,
         heart_rate,
@@ -172,7 +172,7 @@ app.get('/api/patients/:id/readings', requireAuth, async (req, res) => {
         note,
         recorded_at
       FROM readings
-      WHERE patient_id = $1
+      WHERE patient = $1
       ORDER BY recorded_at DESC, id DESC
       `,
       [patientId]
@@ -213,11 +213,11 @@ app.post('/api/patients/:id/readings', requireAuth, async (req, res) => {
   try {
     const { rows } = await pool.query(
       `
-      INSERT INTO readings (patient_id, systolic, diastolic, heart_rate, glucose_mg_dl, note, recorded_at)
+      INSERT INTO readings (patient, systolic, diastolic, heart_rate, glucose_mg_dl, note, recorded_at)
       VALUES ($1, $2, $3, $4, $5, $6, NOW())
       RETURNING
         id,
-        patient_id,
+        patient AS patient_id,
         systolic,
         diastolic,
         heart_rate,
