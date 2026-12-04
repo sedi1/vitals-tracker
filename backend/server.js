@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import cors from 'cors';
 import express from 'express';
 import pg from 'pg';
 
@@ -12,6 +13,26 @@ const PORT = process.env.PORT || 3000;
 const SESSION_SECRET = process.env.SESSION_SECRET || 'dev-vitals-session-secret-change-me';
 const COOKIE_NAME = 'vitals_session';
 const IS_PROD = process.env.NODE_ENV === 'production';
+
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:4173',
+  'https://vitals-tracker-sedinam.netlify.app',
+  process.env.FRONTEND_URL
+].filter(Boolean);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Allow non-browser requests (like curl/health checks) or allowlisted origins
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Origin not allowed by CORS: ${origin}`));
+    },
+    credentials: true
+  })
+);
 
 app.use(express.json());
 
@@ -100,7 +121,7 @@ function setSessionCookie(res, username) {
   });
   res.cookie(COOKIE_NAME, token, {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: IS_PROD ? 'none' : 'lax',
     secure: IS_PROD,
     path: '/',
     maxAge: 1000 * 60 * 60 * 12
@@ -110,7 +131,7 @@ function setSessionCookie(res, username) {
 function clearSessionCookie(res) {
   res.clearCookie(COOKIE_NAME, {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: IS_PROD ? 'none' : 'lax',
     secure: IS_PROD,
     path: '/'
   });
